@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#040a18">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>OBSIDIAN CODE — Matadi, Kongo Central</title>
+  <link rel="manifest" href="./manifest.json">
+  <style>
+    :root {
+      --bg: #040a18;
+      --sf: #081224;
+      --sf2: #0d1c36;
+      --tx: #f3f7ff;
+      --mu: #9fb2d0;
+      --ac: #0a84ff;
+      --cy: #18e6f5;
+      --ln: #172b4d;
+      --ok: #22c55e;
+      --er: #ff7b6b;
+      --gd: #f59e0b;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+    body {
+      margin: 0;
+      padding-bottom: env(safe-area-inset-bottom, 24px);
+      background:
+        radial-gradient(90% 45% at 85% 12%, rgba(24, 230, 245, 0.14), transparent 60%),
+        radial-gradient(85% 50% at 10% 80%, rgba(10, 132, 255, 0.18), transparent 60%),
+        var(--bg);
+      color: var(--tx);
+      font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(4, 10, 24, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--ln);
+    }
+    .brand-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: 0;
+      padding: 0;
+      text-align: left;
+    }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0a2444, #071326);
+      border: 1px solid rgba(24, 230, 245, 0.45);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: var(--cy);
+      letter-spacing: -0.04em;
+    }
+    .brand-title { font-weight: 800; font-size: 14px; line-height: 1.1; letter-spacing: 0.03em; }
+    .brand-sub { font-size: 11px; color: var(--mu); }
+
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .devis-btn {
+      background: var(--cy);
+      color: #03101e;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .devis-badge {
+      background: #040a18;
+      color: var(--cy);
+      border-radius: 999px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      display: inline-grid;
+      place-items: center;
+      font-size: 12px;
+    }
+    .menu-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--ln);
+      background: var(--sf);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    .drawer {
+      display: none;
+      position: sticky;
+      top: 67px;
+      z-index: 25;
+      background: var(--sf);
+      border-bottom: 1px solid var(--ln);
+      padding: 10px 16px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .drawer.open { display: flex; }
+    .drawer a {
+      color: var(--tx);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--sf2);
+      border: 1px solid var(--ln);
+    }
+
+    main { max-width: 620px; margin: 0 auto; padding: 18px 16px 64px; }
+    section { margin-bottom: 34px; }
+
+    .chip {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--cy);
+      background: rgba(24, 230, 245, 0.08);
+      border: 1px solid rgba(24, 230, 245, 0.28);
+      border-radius: 999px;
+      padding: 5px 12px;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 12px; font-size: clamp(28px, 7vw, 38px); line-height: 1.12; }
+    h1 span { color: var(--cy); }
+    h2 { margin: 0 0 8px; font-size: clamp(22px, 5.5vw, 28px); line-height: 1.2; }
+    .lead { margin: 0 0 18px; color: var(--mu); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .btn-primary {
+      background: var(--ac);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-ghost {
+      background: var(--sf);
+      color: var(--tx);
+      border: 1px solid var(--ln);
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-whatsapp {
+      background: #128c7e;
+      color: #fff;
+      border: 0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-weight: 800;
+      font-size: 15px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 15px rgba(18, 140, 126, 0.3);
+    }
+    .btn-email {
+      background: var(--ac);
+      color: #fff;
+      border: 0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-weight: 800;
+      font-size: 15px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 15px rgba(10, 132, 255, 0.3);
+    }
+
+    .info-card {
+      background: var(--sf);
+      border: 1px solid var(--ln);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .info-card h3 { margin: 0 0 4px; font-size: 16px; }
+    .info-card p { margin: 0; color: var(--mu); font-size: 14px; }
+
+    .contact-highlight {
+      background: var(--sf2);
+      border: 1px solid rgba(24, 230, 245, 0.35);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .contact-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--ln);
+    }
+    .contact-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .contact-label { font-size: 12px; color: var(--mu); font-weight: 700; text-transform: uppercase; }
+    .contact-val { font-size: 16px; font-weight: 800; color: var(--tx); letter-spacing: 0.02em; }
+    .copy-mini {
+      background: var(--sf);
+      border: 1px solid var(--ln);
+      color: var(--cy);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .momo-box {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .momo-title { font-size: 11px; font-weight: 800; color: var(--gd); text-transform: uppercase; letter-spacing: 0.05em; }
+    .momo-num { font-size: 16px; font-weight: 900; color: var(--tx); }
+
+    .emblem {
+      margin: 22px auto 8px;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      border: 1px solid rgba(24, 230, 245, 0.35);
+      background: radial-gradient(circle, rgba(24, 230, 245, 0.14), rgba(8, 18, 36, 0.85) 70%);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 20px;
+    }
+    .emblem-oc { font-size: 42px; font-weight: 900; color: var(--cy); letter-spacing: 0.04em; }
+    .emblem-txt { font-size: 11px; font-weight: 700; color: var(--mu); letter-spacing: 0.08em; margin-top: 4px; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .filter-btn {
+      background: var(--sf);
+      border: 1px solid var(--ln);
+      color: var(--mu);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .filter-btn.active {
+      background: var(--sf2);
+      border-color: var(--cy);
+      color: var(--cy);
+    }
+
+    .service-card {
+      background: var(--sf);
+      border: 1px solid var(--ln);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .service-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .service-cat { font-size: 12px; color: var(--cy); font-weight: 700; margin-bottom: 4px; }
+    .service-price { font-size: 18px; font-weight: 900; color: var(--cy); white-space: nowrap; }
+    .service-title { margin: 0 0 6px; font-size: 17px; }
+    .service-desc { margin: 0 0 6px; color: var(--mu); font-size: 14px; }
+    .service-note { margin: 0 0 12px; color: #7488a8; font-size: 12px; }
+    .add-btn {
+      width: 100%;
+      background: var(--sf2);
+      border: 1px solid var(--ln);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .add-btn.added {
+      border-color: var(--ok);
+      color: #86efac;
+    }
+
+    .sim-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--sf);
+      border: 1px solid var(--ln);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .sim-name { font-weight: 700; font-size: 14px; }
+    .sim-sub { font-size: 12px; color: var(--mu); }
+    .sim-controls { display: flex; align-items: center; gap: 8px; }
+    .sim-unit { font-weight: 800; color: var(--cy); font-size: 14px; margin-right: 4px; white-space: nowrap; }
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--ln);
+      background: var(--sf2);
+      font-weight: 800;
+    }
+    .qty-val { min-width: 20px; text-align: center; font-weight: 700; }
+
+    .devis-box {
+      background: var(--sf2);
+      border: 1px solid rgba(24, 230, 245, 0.35);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .devis-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .valid-pill {
+      font-size: 11px;
+      background: rgba(24, 230, 245, 0.12);
+      color: var(--cy);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-top: 1px solid var(--ln);
+      margin-top: 12px;
+      padding-top: 12px;
+      font-weight: 800;
+    }
+    .total-amount { font-size: 22px; color: var(--cy); }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--mu); margin-bottom: 6px; text-transform: uppercase; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: var(--sf);
+      border: 1px solid var(--ln);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 15px;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--cy); }
+    .error-tip { color: var(--er); font-size: 12px; margin-top: 4px; display: none; }
+    .error-tip.show { display: block; }
+
+    .check-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; font-size: 13px; color: var(--mu); }
+    .check-row input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; }
+
+    .toast {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 20px;
+      z-index: 50;
+      max-width: 580px;
+      margin: 0 auto;
+      background: #07192f;
+      border: 1px solid var(--cy);
+      color: var(--tx);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+    .toast.show { display: block; }
+
+    .send-panel {
+      display: none;
+      background: var(--sf);
+      border: 2px solid var(--cy);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+    .send-panel.show { display: block; }
+
+    footer {
+      border-top: 1px solid var(--ln);
+      padding: 24px 16px 40px;
+      text-align: center;
+      color: var(--mu);
+      font-size: 13px;
+    }
+    .foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin: 12px 0; }
+    .foot-links a { color: var(--tx); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <button type="button" class="brand-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      <span class="brand-icon">OC</span>
+      <span>
+        <span class="brand-title">OBSIDIAN CODE</span><br>
+        <span class="brand-sub">Matadi • Kongo Central</span>
+      </span>
+    </button>
+    <div class="header-right">
+      <a href="#devis" class="devis-btn" style="text-decoration:none;">
+        Demander un devis <span class="devis-badge" id="topCount">0</span>
+      </a>
+      <button type="button" class="menu-btn" aria-label="Menu" onclick="toggleMenu()">☰</button>
+    </div>
+  </header>
+
+  <nav class="drawer" id="drawer">
+    <a href="#accueil" onclick="closeMenu()">Accueil</a>
+    <a href="#services" onclick="closeMenu()">Services</a>
+    <a href="#simulateur" onclick="closeMenu()">Simulateur</a>
+    <a href="#devis" onclick="closeMenu()">Fiche d'intervention</a>
+    <a href="#contact" onclick="closeMenu()">Contact &amp; Paiement</a>
+  </nav>
+
+  <main>
+    <!-- ACCUEIL -->
+    <section id="accueil">
+      <div class="chip">Entreprise Numérique • Matadi, Kongo Central (RDC)</div>
+      <h1>L'informatique et l'IA au service des <span>besoins de tous.</span></h1>
+      <p class="lead">
+        Nous accompagnons les particuliers, écoles, PME, commerces et associations de Matadi dans la maîtrise,
+        l'entretien et la modernisation de leurs outils numériques — avec une devise simple :
+        <strong>« Comprendre le besoin, apporter la solution. »</strong>
+      </p>
+      <div class="btn-row">
+        <a href="#services" class="btn-primary">Explorer nos services →</a>
+        <a href="#simulateur" class="btn-ghost">Simuler un devis en USD</a>
+      </div>
+
+      <div class="info-card">
+        <h3>Matadi &amp; Kongo Central</h3>
+        <p>Proximité locale, interventions au bureau ou sur site.</p>
+      </div>
+      <div class="info-card">
+        <h3>7 Domaines d'expertise</h3>
+        <p>Maintenance, réseaux, web, bureautique, sécurité &amp; IA.</p>
+      </div>
+      <div class="info-card">
+        <h3>100 % Transparent</h3>
+        <p>Diagnostic préalable et devis clair avant toute action.</p>
+      </div>
+
+      <div class="emblem">
+        <div>
+          <div class="emblem-oc">OC</div>
+          <div class="emblem-txt">OBSIDIAN CODE</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATALOGUE SERVICES -->
+    <section id="services">
+      <div class="chip">Catalogue &amp; Tarifs Transparents</div>
+      <h2>Nos Prestations Numériques à Matadi</h2>
+      <p class="lead">Des tarifs clairs annoncés avant toute intervention. Cliquez sur « Ajouter au devis » pour composer votre estimation instantanée.</p>
+
+      <div class="filters">
+        <button type="button" class="filter-btn active" onclick="setFilter('all', this)">Tout le catalogue</button>
+        <button type="button" class="filter-btn" onclick="setFilter('Assistance & Maintenance', this)">Assistance &amp; Maintenance</button>
+        <button type="button" class="filter-btn" onclick="setFilter('Réseaux & Sécurité', this)">Réseaux &amp; Sécurité</button>
+        <button type="button" class="filter-btn" onclick="setFilter('Web & IA', this)">Web &amp; IA</button>
+        <button type="button" class="filter-btn" onclick="setFilter('Formation', this)">Formation</button>
+      </div>
+
+      <div id="catalogueList"></div>
+    </section>
+
+    <!-- SIMULATEUR DE DEVIS -->
+    <section id="simulateur">
+      <div class="chip">Outil Interactif</div>
+      <h2>Simulateur de Devis Instantané (USD)</h2>
+      <p class="lead">Sélectionnez votre profil et ajustez les quantités pour obtenir une estimation claire conforme à la méthode de tarification d'OBSIDIAN CODE.</p>
+
+      <div class="field">
+        <label for="simProfile">Profil client</label>
+        <select id="simProfile" onchange="renderDevis()">
+          <option value="Particulier">Particulier</option>
+          <option value="PME / Commerce">PME / Commerce</option>
+          <option value="École / Institution">École / Institution</option>
+        </select>
+      </div>
+
+      <div id="simRows"></div>
+
+      <div class="devis-box">
+        <div class="devis-head">
+          <div>
+            <strong>DEVIS ESTIMATIF — OBSIDIAN CODE</strong><br>
+            <span class="sim-sub" id="devisMeta">Client : Particulier • Siège : Matadi, RDC</span>
+          </div>
+          <span class="valid-pill">Valable 15 jours</span>
+        </div>
+
+        <div id="devisLines" class="sim-sub">Aucune prestation sélectionnée.</div>
+
+        <div class="total-line">
+          <span>Total estimé (HT / indicatif)</span>
+          <span class="total-amount" id="devisTotal">0 USD</span>
+        </div>
+
+        <div class="momo-box">
+          <div>
+            <div class="momo-title">Règlement Mobile Money (Monnaie électronique)</div>
+            <div class="momo-num">0855 408 355 <span style="font-size:12px;font-weight:600;color:var(--mu);">(+243 855 408 355)</span></div>
+          </div>
+          <button type="button" class="copy-mini" onclick="copyText('0855408355', 'Numéro Mobile Money copié : 0855408355')">Copier</button>
+        </div>
+
+        <p class="service-note" style="margin-top:8px;">
+          Conditions : devis valable 15 jours ; intervention après acceptation ; pièces matérielles, licences payantes, hébergement et nom de domaine facturés séparément après accord.
+        </p>
+
+        <div class="btn-row" style="margin-bottom:0;">
+          <button type="button" class="btn-ghost" style="flex:1;justify-content:center;" onclick="copyDevis()">Copier le devis</button>
+          <button type="button" class="btn-primary" style="flex:1;justify-content:center;" onclick="sendToForm()">Envoyer la demande →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FICHE D'INTERVENTION -->
+    <section id="devis">
+      <div class="chip">Approche Orientée Besoins</div>
+      <h2>Ouvrir une Fiche d'Intervention</h2>
+      <p class="lead">Décrivez-nous votre besoin informatique, réseau, web ou formation. Notre équipe analyse votre demande et vous répond avec une proposition claire.</p>
+
+      <div class="info-card">
+        <h3>Siège &amp; Zone d'intervention</h3>
+        <p>Matadi, Province du Kongo Central — République démocratique du Congo (et localités voisines sur mission).</p>
+      </div>
+      <div class="info-card">
+        <h3>Espaces dédiés</h3>
+        <p>Accueil client, atelier technique de diagnostic, espace développement web &amp; formation.</p>
+      </div>
+      <div class="info-card">
+        <h3>Protection des données</h3>
+        <p>Aucun accès à vos appareils ou fichiers sans votre autorisation explicite sur la fiche client.</p>
+      </div>
+
+      <form id="interventionForm" onsubmit="submitIntervention(event)" novalidate style="margin-top:16px;">
+        <div class="field">
+          <label for="fType">Type de client *</label>
+          <select id="fType">
+            <option value="Particulier">Particulier</option>
+            <option value="PME / Commerce">PME / Commerce</option>
+            <option value="École / Institution">École / Institution</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="fName">Nom complet ou structure *</label>
+          <input id="fName" type="text" placeholder="Ex. Institut Mvuadu / Jean K.">
+          <div class="error-tip" id="errName">Veuillez renseigner ce champ.</div>
+        </div>
+
+        <div class="field">
+          <label for="fPhone">Téléphone / WhatsApp *</label>
+          <input id="fPhone" type="tel" placeholder="Ex. +243 8X XXX XXXX">
+          <div class="error-tip" id="errPhone">Veuillez renseigner ce champ.</div>
+        </div>
+
+        <div class="field">
+          <label for="fEmail">E-mail (optionnel)</label>
+          <input id="fEmail" type="email" placeholder="Ex. client@exemple.cd">
+        </div>
+
+        <div class="field">
+          <label for="fService">Service souhaité *</label>
+          <select id="fService">
+            <option value="Diagnostic & Maintenance informatique">Diagnostic &amp; Maintenance informatique</option>
+            <option value="Réseaux & Wi-Fi">Réseaux &amp; Wi-Fi</option>
+            <option value="Création de site web">Création de site web</option>
+            <option value="Solutions IA & outils de gestion">Solutions IA &amp; outils de gestion</option>
+            <option value="Formation bureautique & numérique">Formation bureautique &amp; numérique</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="fDesc">Description du besoin &amp; récapitulatif éventuel *</label>
+          <textarea id="fDesc" rows="5" placeholder="Décrivez votre besoin ou votre devis estimatif..."></textarea>
+          <div class="error-tip" id="errDesc">Veuillez renseigner ce champ.</div>
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="fConsent" checked>
+          <span>J'accepte l'ouverture d'une fiche de diagnostic préalable et je confirme que les informations transmises sont exactes (aucune intervention payante n'est engagée sans validation écrite du devis).</span>
+        </label>
+        <div class="error-tip" id="errConsent" style="margin-top:-10px;margin-bottom:12px;">Veuillez cocher cette case pour continuer.</div>
+
+        <button type="submit" class="btn-primary" style="width:100%;justify-content:center;">Enregistrer ma demande d'intervention</button>
+      </form>
+
+      <!-- PANNEAU D'ENVOI DIRECT -->
+      <div class="send-panel" id="sendPanel">
+        <div style="display:flex;align-items:center;margin-bottom:14px;color:#86efac;font-weight:800;font-size:16px;">
+          <span style="font-size:24px;margin-right:10px;">✓</span> Demande d'intervention enregistrée avec succès !
+        </div>
+        <p style="margin:0 0 16px;color:var(--tx);font-size:14px;" id="sendSummaryText"></p>
+
+        <div style="font-weight:700;font-size:13px;color:var(--cy);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.05em;">
+          Transmettre votre demande au Service Client :
+        </div>
+
+        <div class="btn-row" style="flex-direction:column;gap:12px;margin-bottom:16px;">
+          <button type="button" class="btn-whatsapp" onclick="sendWhatsApp()">
+            💬 Envoyer sur WhatsApp (0893 915 850)
+          </button>
+          <button type="button" class="btn-email" onclick="sendEmail()">
+            ✉ Enregistrer &amp; Envoyer par E-mail
+          </button>
+        </div>
+
+        <div style="text-align:center;">
+          <button type="button" class="btn-ghost" onclick="resetIntervention()">Nouvelle demande</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- COORDONNÉES OFFICIELLES & PAIEMENT -->
+    <section id="contact">
+      <div class="chip">Assistance &amp; Règlements Officiels</div>
+      <h2>Contacts &amp; Monnaie Électronique</h2>
+      <p class="lead">Joignez directement notre service client à Matadi ou effectuez vos paiements validés sur notre compte Mobile Money officiel.</p>
+
+      <div class="contact-highlight">
+        <div class="contact-row">
+          <div>
+            <div class="contact-label">Service Client &amp; WhatsApp</div>
+            <div class="contact-val">0893 915 850 <span style="font-size:12px;color:var(--mu);font-weight:600;">(+243 893 915 850)</span></div>
+          </div>
+          <button type="button" class="copy-mini" onclick="copyText('0893915850', 'Numéro Service Client copié : 0893915850')">Copier</button>
+        </div>
+
+        <div class="contact-row">
+          <div>
+            <div class="contact-label" style="color:var(--gd);">Envoi Mobile Money (Monnaie électronique)</div>
+            <div class="contact-val">0855 408 355 <span style="font-size:12px;color:var(--mu);font-weight:600;">(+243 855 408 355)</span></div>
+          </div>
+          <button type="button" class="copy-mini" onclick="copyText('0855408355', 'Numéro Mobile Money copié : 0855408355')">Copier</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="brand-title">OBSIDIAN CODE</div>
+    <div class="brand-sub" style="margin-top:4px;">« L'informatique et l'IA au service des besoins de tous. » • « Comprendre le besoin, apporter la solution. »</div>
+    <div class="foot-links">
+      <a href="#accueil">Accueil</a>
+      <a href="#services">Services</a>
+      <a href="#simulateur">Simulateur</a>
+      <a href="#devis">Devis</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div>Service Client : 0893 915 850 • Mobile Money : 0855 408 355</div>
+    <div style="margin-top:6px;">Projet d'entreprise numérique basé à Matadi, République démocratique du Congo — Dossier pédagogique 2026-2027.</div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CUSTOMER_SERVICE_WA = "243893915850";
+    const CUSTOMER_SERVICE_DISPLAY = "0893915850";
+    const MOBILE_MONEY_DISPLAY = "0855408355";
+
+    const ITEMS = [
+      { id: "diag", cat: "Assistance & Maintenance", name: "Diagnostic informatique", price: 10, unit: "par diagnostic", desc: "Analyse complète matérielle et logicielle pour identifier l'origine d'une panne, d'une lenteur ou d'un dysfonctionnement.", note: "Diagnostic seul avant devis" },
+      { id: "install", cat: "Assistance & Maintenance", name: "Installation logicielle", price: 15, unit: "par poste", desc: "Installation propre et paramétrage de vos suites bureautiques, navigateurs et logiciels métiers autorisés.", note: "Licence payante non comprise" },
+      { id: "maint", cat: "Assistance & Maintenance", name: "Maintenance simple", price: 25, unit: "par ordinateur", desc: "Nettoyage système, mises à jour de sécurité, optimisation des performances et contrôle de stabilité.", note: "Hors pièces matérielles" },
+      { id: "wifi", cat: "Réseaux & Sécurité", name: "Configuration Wi-Fi & réseau", price: 30, unit: "par installation", desc: "Paramétrage de routeur, sécurisation du réseau sans fil et partage de connexion entre plusieurs bureaux.", note: "Routeur et abonnement séparés" },
+      { id: "secu", cat: "Réseaux & Sécurité", name: "Conseil sécurité & sauvegarde", price: 25, unit: "par pack", desc: "Mise en place de plans de sauvegarde, gestion des mots de passe robustes et contrôle des accès aux dossiers sensibles.", note: "Support externe non compris" },
+      { id: "site", cat: "Web & IA", name: "Site vitrine simple", price: 250, unit: "par site", desc: "Conception d'un site web moderne, responsive et clair pour valoriser votre activité ou commerce à Matadi.", note: "Hébergement et domaine séparés" },
+      { id: "ia", cat: "Web & IA", name: "Solutions IA & outils de gestion", price: 40, unit: "par module", desc: "Création de formulaires, tableaux de suivi et assistants IA encadrés pour la rédaction et le classement documentaire.", note: "Contrôle humain et confidentialité" },
+      { id: "form", cat: "Formation", name: "Formation bureautique", price: 20, unit: "par séance", desc: "Initiation pratique à Word, Excel, classement numérique des fichiers et bonnes pratiques de sécurité.", note: "Séance selon durée convenue" },
+      { id: "pme", cat: "Assistance & Maintenance", name: "Assistance mensuelle PME & Écoles", price: 150, unit: "par mois", desc: "Suivi préventif régulier, entretien des laboratoires informatiques et assistance prioritaire.", note: "Périmètre et heures au contrat" }
+    ];
+
+    let currentFilter = "all";
+    const qty = {};
+    ITEMS.forEach(i => qty[i.id] = 0);
+
+    let lastSubmissionData = null;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
+    }
+
+    function copyText(value, feedbackMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).catch(() => {});
+      }
+      showToast(feedbackMsg);
+    }
+
+    function toggleMenu() {
+      document.getElementById("drawer").classList.toggle("open");
+    }
+
+    function closeMenu() {
+      document.getElementById("drawer").classList.remove("open");
+    }
+
+    function setFilter(cat, btn) {
+      currentFilter = cat;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderCatalogue();
+    }
+
+    function addOne(id) {
+      qty[id] = (qty[id] || 0) + 1;
+      const item = ITEMS.find(i => i.id === id);
+      showToast("« " + item.name + " » ajouté à votre devis.");
+      renderAll();
+    }
+
+    function changeQty(id, delta) {
+      qty[id] = Math.max(0, (qty[id] || 0) + delta);
+      renderAll();
+    }
+
+    function renderCatalogue() {
+      const list = document.getElementById("catalogueList");
+      const filtered = currentFilter === "all" ? ITEMS : ITEMS.filter(i => i.cat === currentFilter);
+      list.innerHTML = filtered.map(item => {
+        const count = qty[item.id] || 0;
+        return `
+          <div class="service-card">
+            <div class="service-top">
+              <div>
+                <div class="service-cat">${item.cat}</div>
+                <h3 class="service-title">${item.name}</h3>
+              </div>
+              <div class="service-price">${item.price} USD</div>
+            </div>
+            <p class="service-desc">${item.desc}</p>
+            <p class="service-note">• ${item.unit} (${item.note})</p>
+            <button type="button" class="add-btn ${count > 0 ? "added" : ""}" onclick="addOne('${item.id}')">
+              ${count > 0 ? "✓ Ajouté au devis (" + count + ") — + Ajouter encore" : "+ Ajouter au devis"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSimulator() {
+      const box = document.getElementById("simRows");
+      box.innerHTML = ITEMS.map(item => `
+        <div class="sim-row">
+          <div>
+            <div class="sim-name">${item.name}</div>
+            <div class="sim-sub">${item.unit}</div>
+          </div>
+          <div class="sim-controls">
+            <span class="sim-unit">${item.price} USD</span>
+            <button type="button" class="qty-btn" onclick="changeQty('${item.id}', -1)">−</button>
+            <span class="qty-val">${qty[item.id] || 0}</span>
+            <button type="button" class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function getDevisSummary() {
+      const profile = document.getElementById("simProfile").value;
+      const selected = ITEMS.filter(i => (qty[i.id] || 0) > 0).map(i => ({
+        ...i,
+        q: qty[i.id],
+        sub: qty[i.id] * i.price
+      }));
+      const total = selected.reduce((s, x) => s + x.sub, 0);
+      const totalUnits = selected.reduce((s, x) => s + x.q, 0);
+      return { profile, selected, total, totalUnits };
+    }
+
+    function renderDevis() {
+      const { profile, selected, total, totalUnits } = getDevisSummary();
+      document.getElementById("topCount").textContent = String(totalUnits);
+      document.getElementById("devisMeta").textContent = `Client : ${profile} • Siège : Matadi, RDC`;
+      document.getElementById("devisTotal").textContent = `${total} USD`;
+
+      const linesEl = document.getElementById("devisLines");
+      if (selected.length === 0) {
+        linesEl.textContent = "Aucune prestation sélectionnée.";
+      } else {
+        linesEl.innerHTML = selected.map(s =>
+          `<div style="display:flex;justify-content:space-between;margin-bottom:4px;color:var(--tx);">
+            <span>${s.name} (${s.q} × ${s.price} USD)</span>
+            <strong>${s.sub} USD</strong>
+          </div>`
+        ).join("");
+      }
+    }
+
+    function formatDevisText() {
+      const { profile, selected, total } = getDevisSummary();
+      const lines = selected.length
+        ? selected.map(s => `- ${s.name} (Qté : ${s.q} × ${s.price} USD) = ${s.sub} USD`).join("\n")
+        : "- Aucune prestation sélectionnée";
+      return `DEVIS ESTIMATIF — OBSIDIAN CODE (Matadi, Kongo Central)\nProfil client : ${profile}\nPrestations sélectionnées :\n${lines}\nTOTAL ESTIMÉ : ${total} USD\nService Client : ${CUSTOMER_SERVICE_DISPLAY}\nPaiement Mobile Money : ${MOBILE_MONEY_DISPLAY}\nConditions : devis valable 15 jours ; intervention après acceptation ; pièces, licences et hébergement séparés.`;
+    }
+
+    function copyDevis() {
+      copyText(formatDevisText(), "Devis estimatif copié dans le presse-papiers.");
+    }
+
+    function sendToForm() {
+      document.getElementById("fType").value = document.getElementById("simProfile").value;
+      document.getElementById("fDesc").value = formatDevisText();
+      document.getElementById("devis").scrollIntoView({ behavior: "smooth" });
+      showToast("Votre devis a été pré-rempli dans la fiche d'intervention.");
+    }
+
+    function submitIntervention(e) {
+      e.preventDefault();
+      const name = document.getElementById("fName").value.trim();
+      const phone = document.getElementById("fPhone").value.trim();
+      const email = document.getElementById("fEmail").value.trim();
+      const desc = document.getElementById("fDesc").value.trim();
+      const consent = document.getElementById("fConsent").checked;
+      const type = document.getElementById("fType").value;
+      const service = document.getElementById("fService").value;
+
+      document.getElementById("errName").classList.toggle("show", !name);
+      document.getElementById("errPhone").classList.toggle("show", !phone);
+      document.getElementById("errDesc").classList.toggle("show", !desc);
+      document.getElementById("errConsent").classList.toggle("show", !consent);
+
+      if (!name || !phone || !desc || !consent) {
+        showToast("Veuillez remplir tous les champs obligatoires.");
+        return;
+      }
+
+      const ref = "OC-" + Math.floor(1000 + Math.random() * 9000);
+      lastSubmissionData = { ref, name, phone, email, desc, type, service };
+
+      const summaryHtml =
+        `Référence : <strong>${ref}</strong><br>` +
+        `Client : <strong>${name}</strong> (${type})<br>` +
+        `Téléphone : ${phone} ${email ? "<br>E-mail : " + email : ""}<br>` +
+        `Service principal : ${service}<br>` +
+        `Détail : <div style="background:#040a18;padding:8px;border-radius:8px;margin-top:4px;font-size:13px;white-space:pre-wrap;">${desc}</div>`;
+
+      document.getElementById("sendSummaryText").innerHTML = summaryHtml;
+      document.getElementById("sendPanel").classList.add("show");
+      document.getElementById("sendPanel").scrollIntoView({ behavior: "smooth" });
+      showToast("Demande enregistrée ! Choisissez un canal d'envoi.");
+    }
+
+    function sendEmail() {
+      if (!lastSubmissionData) return;
+      const { ref, name, phone, email, desc, service, type } = lastSubmissionData;
+      const subj = encodeURIComponent("Nouvelle Demande d'Intervention - " + ref + " - " + name);
+      const body = encodeURIComponent(
+        "FICHE D'INTERVENTION - OBSIDIAN CODE\n" +
+        "Référence : " + ref + "\n" +
+        "Profil : " + type + "\n" +
+        "Client : " + name + "\n" +
+        "Téléphone : " + phone + "\n" +
+        (email ? "E-mail : " + email + "\n" : "") +
+        "Service souhaité : " + service + "\n\n" +
+        "Description et détails :\n" + desc + "\n\n" +
+        "--------------------------------------------------\n" +
+        "Service Client : " + CUSTOMER_SERVICE_DISPLAY + "\n" +
+        "Mobile Money : " + MOBILE_MONEY_DISPLAY
+      );
+      window.location.href = `mailto:contact@obsidiancode.cd?subject=${subj}&body=${body}`;
+    }
+
+    function sendWhatsApp() {
+      if (!lastSubmissionData) return;
+      const { ref, name, phone, desc, service, type } = lastSubmissionData;
+      const txt = encodeURIComponent(
+        "*NOUVELLE DEMANDE D'INTERVENTION — OBSIDIAN CODE*\n\n" +
+        "• *Réf* : " + ref + "\n" +
+        "• *Profil* : " + type + "\n" +
+        "• *Client* : " + name + "\n" +
+        "• *Téléphone* : " + phone + "\n" +
+        "• *Prestation* : " + service + "\n\n" +
+        "*Détails du besoin* :\n" + desc
+      );
+      window.open(`https://wa.me/${CUSTOMER_SERVICE_WA}?text=${txt}`, '_blank');
+    }
+
+    function resetIntervention() {
+      document.getElementById("interventionForm").reset();
+      document.getElementById("sendPanel").classList.remove("show");
+      lastSubmissionData = null;
+      document.getElementById("devis").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function renderAll() {
+      renderCatalogue();
+      renderSimulator();
+      renderDevis();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
